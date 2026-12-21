@@ -297,6 +297,8 @@ class LunarMonthWidgetProvider : AppWidgetProvider() {
 
                     if (isToday) {
                         views.setInt(cellId, "setBackgroundResource", palette.todayBgRes)
+                    } else {
+                        views.setInt(cellId, "setBackgroundResource", android.R.color.transparent)
                     }
 
                     // 위 = 양력 (크게·굵게)
