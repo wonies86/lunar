@@ -212,7 +212,7 @@
   @keyframes slideR { from { opacity: .35; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
   .cell {
     position: relative; min-width: 0; min-height: 0;
-    display: flex; align-items: center; justify-content: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
     border: none; border-radius: 16px;
     background: transparent; color: var(--text);
     padding: 0; cursor: pointer;
@@ -220,43 +220,48 @@
     transition: transform .12s ease-out, background-color .12s ease-out;
   }
   .cell:active { transform: scale(.96); }
-  .cell .sol {
-    position: absolute; top: 5px; left: 7px;
-    font-size: 10px; font-weight: 600; line-height: 1;
-    color: var(--faint); letter-spacing: 0;
-  }
-  .cell.no-sol .sol { display: none; }
+  /* 위 = 음력(진한 요일 색 · 굵게), 아래 = 양력(차분한 회색) — 두 숫자 글씨 크기 동일 18px */
   .cell .num {
-    font-size: 26px; font-weight: 800; line-height: 1;
-    letter-spacing: -0.045em; color: var(--text);
-    margin-top: -2px;
+    font-size: 18px; font-weight: 800; line-height: 1.1;
+    letter-spacing: -0.03em; color: var(--text);
   }
-  .cell.d1 .num { font-size: 21px; letter-spacing: -0.055em; }
-  .cell.d1.leap .num { font-size: 17px; letter-spacing: -0.06em; }
+  .cell .sol {
+    font-size: 18px; font-weight: 700; line-height: 1.1;
+    letter-spacing: -0.02em; color: var(--quiet);
+  }
+  .cell.d1 .num { letter-spacing: -0.055em; }
+  .cell.no-sol .sol { display: none; }
   .cell.sun .num, .cell.hol .num { color: var(--red); }
   .cell.sat .num { color: var(--blue); }
   .cell.out { opacity: .36; }
   .cell.sel { background: var(--fill); }
   .cell.today { background: var(--key); }
   .cell.today .num { color: var(--on-key); }
-  .cell.today .sol { color: var(--on-key); opacity: .75; }
+  .cell.today .sol { color: var(--on-key); opacity: .82; }
   .cell.today .tag { color: var(--on-key); }
   .cell.today .dot { background: var(--on-key); }
   .cell .tag {
-    position: absolute; top: calc(50% + 13px); left: 0; right: 0;
+    position: absolute; top: calc(50% + 24px); left: 0; right: 0;
     text-align: center;
     font-size: 10px; font-weight: 800; line-height: 1;
     color: var(--red); letter-spacing: -0.04em;
   }
-  .cell.d1 .tag { top: calc(50% + 11px); }
   .cell .dot {
-    position: absolute; top: calc(50% + 17px); left: 50%;
+    position: absolute; top: calc(50% + 25px); left: 50%;
     width: 5px; height: 5px; margin-left: -2.5px;
     border-radius: 50%; background: var(--quiet);
   }
   .cell.today .dot { background: var(--on-key); }
-  .cell.hol .dot, .cell.hol .tag + .dot { top: calc(50% + 26px); }
-  .cell.d1.hol .dot { top: calc(50% + 24px); }
+  .cell.hol .dot { top: calc(50% + 37px); }
+  /* 양력 숨김: 음력만 크게 단독 */
+  .cell.no-sol .num { font-size: 26px; letter-spacing: -0.045em; }
+  .cell.no-sol.d1 .num { font-size: 21px; letter-spacing: -0.055em; }
+  .cell.no-sol.d1.leap .num { font-size: 17px; letter-spacing: -0.06em; }
+  .cell.no-sol .tag { top: calc(50% + 15px); }
+  .cell.no-sol.d1 .tag { top: calc(50% + 13px); }
+  .cell.no-sol.d1.leap .tag { top: calc(50% + 11px); }
+  .cell.no-sol .dot { top: calc(50% + 21px); }
+  .cell.no-sol.hol .dot { top: calc(50% + 28px); }
 
   /* ── 하단 상세 ── */
   .detail {
@@ -695,16 +700,16 @@
       if (ep === selectedEp && ep !== todayEp) btn.classList.add('sel');
       if (!solarVisible) btn.classList.add('no-sol');
 
-      const sol = document.createElement('span');
-      sol.className = 'sol';
-      sol.textContent = s.d;
-      btn.appendChild(sol);
-
       const num = document.createElement('span');
       num.className = 'num';
       if (l) num.textContent = (l.d === 1) ? ((l.leap ? '윤' : '') + l.m + '.' + l.d) : String(l.d);
       else num.textContent = '–';
       btn.appendChild(num);
+
+      const sol = document.createElement('span');
+      sol.className = 'sol';
+      sol.textContent = s.d;
+      btn.appendChild(sol);
 
       if (hol) {
         const tag = document.createElement('span');
