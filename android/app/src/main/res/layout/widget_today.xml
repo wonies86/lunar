@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/today_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_vertical"
+    android:padding="6dp"
+    android:background="@drawable/widget_bg_white">
+
+    <TextView
+        android:id="@+id/today_lunar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="음력 11월 13일"
+        android:textSize="18dp"
+        android:textStyle="bold"
+        android:textColor="#111214"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:ellipsize="end" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/today_solar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="양력 12.21 월"
+            android:textSize="11dp"
+            android:textStyle="bold"
+            android:textColor="#565B63"
+            android:includeFontPadding="false"
+            android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/today_extra"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="6dp"
+            android:text="손없는 날"
+            android:textSize="10dp"
+            android:textStyle="bold"
+            android:textColor="#C2171D"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>
