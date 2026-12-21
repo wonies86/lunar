@@ -220,16 +220,19 @@
     transition: transform .12s ease-out, background-color .12s ease-out;
   }
   .cell:active { transform: scale(.96); }
-  /* 위 = 양력(크고 진하게 24px), 아래 = 음력(한 단계 작게 20px · 차분한 색) */
+  /* 위 = 양력(크게), 아래 = 음력(한 단계 작게·차분한 색), 그 아래 명절/손없는 날 줄 — 모두 세로 flex 흐름이라 절대 위치로 숫자를 덮지 않는다 */
+  .cell > * { flex: 0 0 auto; max-width: 100%; }
   .cell .sol {
-    font-size: 24px; font-weight: 800; line-height: 1;
+    font-size: 22px; font-weight: 800; line-height: 1;
     letter-spacing: -0.035em; color: var(--text);
+    white-space: nowrap;
   }
   .cell .num {
-    font-size: 20px; font-weight: 800; line-height: 1;
+    font-size: 18px; font-weight: 800; line-height: 1;
     letter-spacing: -0.035em; color: var(--quiet);
+    white-space: nowrap;
   }
-  .cell.d1 .num { letter-spacing: -0.06em; }
+  .cell.d1 .num { font-size: 15px; letter-spacing: -0.05em; }
   .cell.no-sol .sol { display: none; }
   .cell.sun .sol, .cell.hol .sol { color: var(--red); }
   .cell.sat .sol { color: var(--blue); }
@@ -240,19 +243,21 @@
   .cell.today .num { color: var(--on-key); opacity: .82; }
   .cell.today .tag { color: var(--on-key); }
   .cell.today .dot { background: var(--on-key); }
+  .cell .meta {
+    display: flex; align-items: center; justify-content: center; gap: 2px;
+    max-width: 100%; min-height: 0;
+  }
   .cell .tag {
-    position: absolute; top: calc(50% + 26px); left: 0; right: 0;
-    text-align: center;
+    display: block; text-align: center; white-space: nowrap;
     font-size: 10px; font-weight: 800; line-height: 1;
     color: var(--red); letter-spacing: -0.04em;
   }
   .cell .dot {
-    position: absolute; top: calc(50% + 27px); left: 50%;
-    width: 5px; height: 5px; margin-left: -2.5px;
+    display: block; flex: 0 0 auto;
+    width: 5px; height: 5px;
     border-radius: 50%; background: var(--quiet);
   }
   .cell.today .dot { background: var(--on-key); }
-  .cell.hol .dot { top: calc(50% + 39px); }
   /* 양력 숨김: 음력만 크게 단독 */
   .cell.no-sol .num { font-size: 26px; letter-spacing: -0.045em; }
   .cell.no-sol.d1 .num { font-size: 21px; letter-spacing: -0.055em; }
@@ -260,11 +265,18 @@
   .cell.no-sol.sun:not(.today) .num, .cell.no-sol.hol:not(.today) .num { color: var(--red); }
   .cell.no-sol.sat:not(.today) .num { color: var(--blue); }
   .cell.no-sol.today .num { color: var(--on-key); opacity: 1; }
-  .cell.no-sol .tag { top: calc(50% + 15px); }
-  .cell.no-sol.d1 .tag { top: calc(50% + 13px); }
-  .cell.no-sol.d1.leap .tag { top: calc(50% + 11px); }
-  .cell.no-sol .dot { top: calc(50% + 21px); }
-  .cell.no-sol.hol .dot { top: calc(50% + 28px); }
+  /* 좁은 폰(갤럭시 Z 플립 등 320~360px): 셀 폭에 맞춰 글자를 비율로 줄이고 초하루 라벨은 더 작게 */
+  @media (max-width: 389px) {
+    .cell { padding: 0 1px; }
+    .cell .sol { font-size: clamp(17px, 5.2vw, 22px); }
+    .cell .num { font-size: clamp(13px, 4.1vw, 18px); }
+    .cell.d1 .num { font-size: clamp(11px, 3.2vw, 15px); }
+    .cell .tag { font-size: clamp(8px, 2.5vw, 10px); }
+    .cell .dot { width: 4px; height: 4px; }
+    .cell.no-sol .num { font-size: clamp(19px, 5.8vw, 26px); }
+    .cell.no-sol.d1 .num { font-size: clamp(13px, 4vw, 21px); }
+    .cell.no-sol.d1.leap .num { font-size: clamp(11px, 3.2vw, 17px); }
+  }
 
   /* ── 하단 상세 ── */
   .detail {
@@ -714,21 +726,27 @@
       else num.textContent = '–';
       btn.appendChild(num);
 
-      if (hol) {
-        const tag = document.createElement('span');
-        tag.className = 'tag';
-        tag.textContent = hol.short;
-        btn.appendChild(tag);
-      }
-      if (isHandless(l)) {
-        const dot = document.createElement('span');
-        dot.className = 'dot';
-        btn.appendChild(dot);
+      const handless = isHandless(l);
+      if (hol || handless) {
+        const meta = document.createElement('span');
+        meta.className = 'meta';
+        if (hol) {
+          const tag = document.createElement('span');
+          tag.className = 'tag';
+          tag.textContent = hol.short;
+          meta.appendChild(tag);
+        }
+        if (handless) {
+          const dot = document.createElement('span');
+          dot.className = 'dot';
+          meta.appendChild(dot);
+        }
+        btn.appendChild(meta);
       }
 
       const aria = s.m + '월 ' + s.d + '일 ' + WEEK_KO[dow] + '요일' +
         (l ? ', 음력 ' + lunarMonthLabel(l) + ' ' + l.d + '일' : '') +
-        (hol ? ', ' + hol.name : '') + (isHandless(l) ? ', 손없는 날' : '');
+        (hol ? ', ' + hol.name : '') + (handless ? ', 손없는 날' : '');
       btn.setAttribute('aria-label', aria);
       if (ep === todayEp) btn.setAttribute('aria-current', 'date');
       frag.appendChild(btn);

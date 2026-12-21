@@ -146,10 +146,13 @@ class LunarMonthWidgetProvider : AppWidgetProvider() {
         private fun actionPendingIntent(
             context: Context, widgetId: Int, actionName: String, op: Int
         ): PendingIntent {
+            // 명시적 브로드캐스트(자기 자신의 리시버 클래스를 지정)라 인텐트 필터 없이도 전달된다.
+            // data URI와 requestCode(widgetId*16+op)를 달리해 위젯·버튼마다 PendingIntent가 서로 덮이지 않게 한다.
             val intent = Intent(context, LunarMonthWidgetProvider::class.java).apply {
                 this.action = actionName
                 putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
                 data = Uri.parse("lunarwidget://month/$widgetId/$op")
+                addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
             }
             return PendingIntent.getBroadcast(
                 context, widgetId * 16 + op, intent,
@@ -185,11 +188,14 @@ class LunarMonthWidgetProvider : AppWidgetProvider() {
             views.setInt(R.id.month_root, "setBackgroundResource", palette.bgRes)
             views.setInt(R.id.month_prev, "setBackgroundResource", palette.btnRes)
             views.setInt(R.id.month_next, "setBackgroundResource", palette.btnRes)
-            views.setInt(R.id.month_today, "setBackgroundResource", palette.btnRes)
+            views.setInt(
+                R.id.month_today, "setBackgroundResource",
+                if (palette.isDark) R.drawable.widget_cta_dark else R.drawable.widget_cta_light
+            )
 
             views.setTextColor(R.id.month_prev, palette.text)
             views.setTextColor(R.id.month_next, palette.text)
-            views.setTextColor(R.id.month_today, palette.text)
+            views.setTextColor(R.id.month_today, palette.onKey)
             views.setTextColor(R.id.month_today_label, palette.quiet)
             views.setTextColor(R.id.month_title, palette.text)
             views.setTextColor(R.id.month_lunar_label, palette.quiet)
@@ -221,6 +227,10 @@ class LunarMonthWidgetProvider : AppWidgetProvider() {
             views.setTextViewTextSize(
                 R.id.month_lunar_label, TypedValue.COMPLEX_UNIT_DIP, if (wide) 12f else 11f
             )
+            val navSp = if (wide) 16f else 14f
+            views.setTextViewTextSize(R.id.month_prev, TypedValue.COMPLEX_UNIT_DIP, navSp)
+            views.setTextViewTextSize(R.id.month_next, TypedValue.COMPLEX_UNIT_DIP, navSp)
+            views.setTextViewTextSize(R.id.month_today, TypedValue.COMPLEX_UNIT_DIP, if (wide) 14f else 13f)
 
             val weekdaySp = if (wide) 13f else 12f
             for (i in 0 until 7) {
@@ -240,7 +250,7 @@ class LunarMonthWidgetProvider : AppWidgetProvider() {
             val rowCount = (firstDow + daysInMonth + 6) / 7
             val firstEp = first.toEpochDay()
 
-            val gridHeight = (heightDp - 82f).coerceAtLeast(50f)
+            val gridHeight = (heightDp - 84f).coerceAtLeast(40f)
             val rowHeight = gridHeight / rowCount
             val colWidth = (widthDp - 16f) / 7f
             val solarSp = min(rowHeight * 0.35f, colWidth * 0.44f).coerceIn(8f, 20f)
